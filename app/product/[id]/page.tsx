@@ -99,6 +99,16 @@ export default function ProductDetail() {
 
         fetchProduct();
     }, [id]);
+
+    useEffect(() => {
+        if (!showpopup) return;
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = previousOverflow;
+        };
+    }, [showpopup]);
     
     const stock = product?.stock;
      
@@ -334,53 +344,60 @@ export default function ProductDetail() {
                                 </a>
 
                                 {showpopup && (
-                                    <div className="fixed inset-0 bg-black/60 flex items-start sm:items-center justify-center z-50 overflow-y-auto p-3 sm:p-4">
+                                    <div className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto overscroll-contain bg-black/60 p-2 sm:p-4">
                                         {/* Modal Box */}
-                                        <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-4xl max-h-[calc(100dvh-1.5rem)] sm:max-h-[75vh] relative p-4 sm:p-6 md:p-8 flex flex-col min-h-0 border border-pink-100">
+                                        <div
+                                            role="dialog"
+                                            aria-modal="true"
+                                            aria-labelledby="fabric-size-guide-title"
+                                            className="relative flex min-h-0 max-h-[calc(100dvh-1rem)] w-full max-w-4xl flex-col rounded-xl border border-pink-100 bg-white p-3 shadow-2xl sm:max-h-[75vh] sm:rounded-3xl sm:p-6 md:p-8"
+                                        >
                                             {/* Close Button */}
                                             <button
+                                                type="button"
                                                 onClick={() => setShowpopup(false)}
-                                                className="absolute top-4 right-5 text-3xl font-light text-slate-400 hover:text-black transition-colors"
+                                                aria-label="Close size guide"
+                                                className="absolute right-3 top-2 text-3xl font-light text-slate-400 transition-colors hover:text-black sm:right-5 sm:top-4"
                                             >
                                                 ×
                                             </button>
 
                                             {/* Heading */}
-                                            <h2 className={`text-2xl md:text-3xl font-extrabold text-[#3c1e2e] text-center mb-1 ${playfair.className}`}>
+                                            <h2 id="fabric-size-guide-title" className={`mb-1 px-8 text-center text-xl font-extrabold text-[#3c1e2e] sm:text-2xl md:text-3xl ${playfair.className}`}>
                                                 Fabric Size Guide
                                             </h2>
-                                            <p className="text-center text-[#7d5069] text-xs font-semibold mb-6 uppercase tracking-wider">
+                                            <p className="mb-4 text-center text-[10px] font-semibold uppercase tracking-wider text-[#7d5069] sm:mb-6 sm:text-xs">
                                                 Estimate required meters for standard sizes (L / 40)
                                             </p>
 
                                             {/* Scrollable Table Content */}
-                                            <div className="overflow-auto overscroll-contain flex-1 min-h-0 border border-pink-100 rounded-2xl">
-                                                <table className="w-full min-w-120 text-center border-collapse">
-                                                    <thead>
+                                            <div className="min-h-0 flex-1 overflow-auto overscroll-contain rounded-xl border border-pink-100 sm:rounded-2xl">
+                                                <table className="w-full table-fixed border-collapse text-center">
+                                                    <thead className="text-[9px] sm:text-xs">
                                                         <tr className="bg-[#f4eae1]/60 text-[#3c1e2e] font-bold text-[10px] md:text-xs uppercase tracking-wider border-b border-pink-100">
-                                                            <th className="p-3 border-r border-pink-100 text-left pl-6">Garment Pattern</th>
-                                                            <th className="p-3">Required Meters (Est. for Size L)</th>
+                                                            <th className="w-[44%] border-r border-pink-100 p-2 pl-2 text-left sm:p-3 sm:pl-6">Garment Pattern</th>
+                                                            <th className="w-[56%] p-2 sm:p-3">Required Meters (Est. for Size L)</th>
                                                         </tr>
                                                     </thead>
-                                                    <tbody className="divide-y divide-pink-100/50 text-slate-700 text-xs md:text-sm">
-                                                        <tr><td className="p-3 border-r border-pink-100 text-left pl-6 font-semibold">Anarkali Suit</td><td className="p-3 font-semibold">4.0 Meters</td></tr>
-                                                        <tr><td className="p-3 border-r border-pink-100 text-left pl-6 font-semibold">Blouse</td><td className="p-3 font-semibold">1.0 Meter</td></tr>
-                                                        <tr><td className="p-3 border-r border-pink-100 text-left pl-6 font-semibold">Co-ord Set</td><td className="p-3 font-semibold">4.5 Meters</td></tr>
-                                                        <tr><td className="p-3 border-r border-pink-100 text-left pl-6 font-semibold">Crop Top</td><td className="p-3 font-semibold">1.5 Meters</td></tr>
-                                                        <tr><td className="p-3 border-r border-pink-100 text-left pl-6 font-semibold">Flared Kurti</td><td className="p-3 font-semibold">3.0 - 4.0 Meters</td></tr>
-                                                        <tr><td className="p-3 border-r border-pink-100 text-left pl-6 font-semibold">Floor Length Dress</td><td className="p-3 font-semibold">3.0 Meters</td></tr>
-                                                        <tr><td className="p-3 border-r border-pink-100 text-left pl-6 font-semibold">Kaftan</td><td className="p-3 font-semibold">3.0 Meters & above</td></tr>
-                                                        <tr><td className="p-3 border-r border-pink-100 text-left pl-6 font-semibold">High Low Kurti</td><td className="p-3 font-semibold">3.5 Meters</td></tr>
-                                                        <tr><td className="p-3 border-r border-pink-100 text-left pl-6 font-semibold">High Waist Skirt</td><td className="p-3 font-semibold">5.0 Meters</td></tr>
-                                                        <tr><td className="p-3 border-r border-pink-100 text-left pl-6 font-semibold">Mini Dress</td><td className="p-3 font-semibold">3.5 Meters</td></tr>
-                                                        <tr><td className="p-3 border-r border-pink-100 text-left pl-6 font-semibold">Patiyala Pants</td><td className="p-3 font-semibold">5.0 Meters</td></tr>
-                                                        <tr><td className="p-3 border-r border-pink-100 text-left pl-6 font-semibold">Palazzo Pants</td><td className="p-3 font-semibold">3.5 Meters</td></tr>
-                                                        <tr><td className="p-3 border-r border-pink-100 text-left pl-6 font-semibold">Salwaar Pants</td><td className="p-3 font-semibold">2.5 Meters</td></tr>
-                                                        <tr><td className="p-3 border-r border-pink-100 text-left pl-6 font-semibold">Saree (Standard)</td><td className="p-3 font-semibold">5.5 - 6.0 Meters</td></tr>
-                                                        <tr><td className="p-3 border-r border-pink-100 text-left pl-6 font-semibold">Short Kurti</td><td className="p-3 font-semibold">2.0 Meters</td></tr>
-                                                        <tr><td className="p-3 border-r border-pink-100 text-left pl-6 font-semibold">Stole / Dupatta</td><td className="p-3 font-semibold">1.5 - 2.5 Meters</td></tr>
-                                                        <tr><td className="p-3 border-r border-pink-100 text-left pl-6 font-semibold">Straight Kurti</td><td className="p-3 font-semibold">3.5 Meters</td></tr>
-                                                        <tr><td className="p-3 border-r border-pink-100 text-left pl-6 font-semibold">Wrap Dress</td><td className="p-3 font-semibold">5.5 Meters & above</td></tr>
+                                                    <tbody className="divide-y divide-pink-100/50 text-[10px] text-slate-700 sm:text-xs md:text-sm">
+                                                        <tr><td className="border-r border-pink-100 p-2 pl-2 text-left font-semibold sm:p-3 sm:pl-6">Anarkali Suit</td><td className="p-2 font-semibold sm:p-3">4.0 Meters</td></tr>
+                                                        <tr><td className="border-r border-pink-100 p-2 pl-2 text-left font-semibold sm:p-3 sm:pl-6">Blouse</td><td className="p-2 font-semibold sm:p-3">1.0 Meter</td></tr>
+                                                        <tr><td className="border-r border-pink-100 p-2 pl-2 text-left font-semibold sm:p-3 sm:pl-6">Co-ord Set</td><td className="p-2 font-semibold sm:p-3">4.5 Meters</td></tr>
+                                                        <tr><td className="border-r border-pink-100 p-2 pl-2 text-left font-semibold sm:p-3 sm:pl-6">Crop Top</td><td className="p-2 font-semibold sm:p-3">1.5 Meters</td></tr>
+                                                        <tr><td className="border-r border-pink-100 p-2 pl-2 text-left font-semibold sm:p-3 sm:pl-6">Flared Kurti</td><td className="p-2 font-semibold sm:p-3">3.0 - 4.0 Meters</td></tr>
+                                                        <tr><td className="border-r border-pink-100 p-2 pl-2 text-left font-semibold sm:p-3 sm:pl-6">Floor Length Dress</td><td className="p-2 font-semibold sm:p-3">3.0 Meters</td></tr>
+                                                        <tr><td className="border-r border-pink-100 p-2 pl-2 text-left font-semibold sm:p-3 sm:pl-6">Kaftan</td><td className="p-2 font-semibold sm:p-3">3.0 Meters & above</td></tr>
+                                                        <tr><td className="border-r border-pink-100 p-2 pl-2 text-left font-semibold sm:p-3 sm:pl-6">High Low Kurti</td><td className="p-2 font-semibold sm:p-3">3.5 Meters</td></tr>
+                                                        <tr><td className="border-r border-pink-100 p-2 pl-2 text-left font-semibold sm:p-3 sm:pl-6">High Waist Skirt</td><td className="p-2 font-semibold sm:p-3">5.0 Meters</td></tr>
+                                                        <tr><td className="border-r border-pink-100 p-2 pl-2 text-left font-semibold sm:p-3 sm:pl-6">Mini Dress</td><td className="p-2 font-semibold sm:p-3">3.5 Meters</td></tr>
+                                                        <tr><td className="border-r border-pink-100 p-2 pl-2 text-left font-semibold sm:p-3 sm:pl-6">Patiyala Pants</td><td className="p-2 font-semibold sm:p-3">5.0 Meters</td></tr>
+                                                        <tr><td className="border-r border-pink-100 p-2 pl-2 text-left font-semibold sm:p-3 sm:pl-6">Palazzo Pants</td><td className="p-2 font-semibold sm:p-3">3.5 Meters</td></tr>
+                                                        <tr><td className="border-r border-pink-100 p-2 pl-2 text-left font-semibold sm:p-3 sm:pl-6">Salwaar Pants</td><td className="p-2 font-semibold sm:p-3">2.5 Meters</td></tr>
+                                                        <tr><td className="border-r border-pink-100 p-2 pl-2 text-left font-semibold sm:p-3 sm:pl-6">Saree (Standard)</td><td className="p-2 font-semibold sm:p-3">5.5 - 6.0 Meters</td></tr>
+                                                        <tr><td className="border-r border-pink-100 p-2 pl-2 text-left font-semibold sm:p-3 sm:pl-6">Short Kurti</td><td className="p-2 font-semibold sm:p-3">2.0 Meters</td></tr>
+                                                        <tr><td className="border-r border-pink-100 p-2 pl-2 text-left font-semibold sm:p-3 sm:pl-6">Stole / Dupatta</td><td className="p-2 font-semibold sm:p-3">1.5 - 2.5 Meters</td></tr>
+                                                        <tr><td className="border-r border-pink-100 p-2 pl-2 text-left font-semibold sm:p-3 sm:pl-6">Straight Kurti</td><td className="p-2 font-semibold sm:p-3">3.5 Meters</td></tr>
+                                                        <tr><td className="border-r border-pink-100 p-2 pl-2 text-left font-semibold sm:p-3 sm:pl-6">Wrap Dress</td><td className="p-2 font-semibold sm:p-3">5.5 Meters & above</td></tr>
                                                     </tbody>
                                                 </table>
                                             </div>

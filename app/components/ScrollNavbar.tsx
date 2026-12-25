@@ -54,7 +54,7 @@ const ScrollNavbar = ({ authenticated, user, alexBrushClass, josefinSansClass, p
 
   return (
     <nav
-      className={`sticky top-0 z-[80] text-white transform-gpu transition duration-500 ease-out ${isScrolled
+      className={`sticky top-0 z-[80] text-white transition duration-500 ease-out ${isScrolled
           ? "bg-black shadow-2xl shadow-black/40"
           : isHome
             ? "bg-black lg:bg-transparent shadow-none"
@@ -179,15 +179,15 @@ const ScrollNavbar = ({ authenticated, user, alexBrushClass, josefinSansClass, p
       </div>
 
       {/* Mobile Side Slide Bar Drawer Container */}
-      <div className={`fixed inset-0 z-[100] lg:hidden transition-opacity duration-300 ease-in-out ${isMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}>
+      <div className={`fixed inset-0 z-[100] overflow-hidden lg:hidden transition-opacity duration-300 ease-in-out ${isMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}>
         {/* Backdrop */}
         <div
-          className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+          className="absolute inset-0 bg-black/70 backdrop-blur-sm"
           onClick={() => setIsMenuOpen(false)}
         />
 
         {/* Slide-out Drawer Panel */}
-        <div className={`fixed top-0 right-0 w-full max-w-[290px] h-fit bg-[#140b10] text-white shadow-2xl flex flex-col z-[101] border-l border-b border-pink-900/20 rounded-bl-3xl transition-transform duration-300 ease-in-out ${isMenuOpen ? "translate-x-0" : "translate-x-full"}`}>
+        <div className={`absolute right-0 top-0 z-[101] flex h-fit max-h-[100dvh] w-full max-w-[290px] flex-col overflow-y-auto rounded-bl-3xl border-b border-l border-pink-900/20 bg-[#140b10] text-white shadow-2xl transition-transform duration-300 ease-in-out ${isMenuOpen ? "translate-x-0" : "translate-x-full"}`}>
           {/* Header inside drawer */}
           <div className="flex items-center justify-between px-6 py-5 border-b border-pink-950/40 bg-[#0d070b]">
             <Link href="/" className="flex flex-col leading-tight" onClick={() => setIsMenuOpen(false)}>
