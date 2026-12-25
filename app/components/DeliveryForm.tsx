@@ -23,9 +23,10 @@ interface DeliveryFormData {
 interface DeliveryFormProps {
   onSubmit: (data: DeliveryFormData, pickup_option: string) => void;
   loading?: boolean;
+  error?: string | null;
 }
 
-export default function DeliveryForm({ onSubmit, loading = false }: DeliveryFormProps) {
+export default function DeliveryForm({ onSubmit, loading = false, error }: DeliveryFormProps) {
   const [pickupOption, setPickupOption] = useState("home");
   const [formData, setFormData] = useState<DeliveryFormData>({
     billing_customer_name: "",
@@ -82,12 +83,8 @@ export default function DeliveryForm({ onSubmit, loading = false }: DeliveryForm
     if (formData.weight <= 0 && pickupOption === "home") {
       newErrors.weight = "Weight must be greater than 0";
     }
-    if (
-      (!formData.billing_email.trim() ||
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.billing_email)) && pickupOption === "home"
-    ) {
-      newErrors.billing_email =
-        "Valid email required";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.billing_email.trim())) {
+      newErrors.billing_email = "Valid email required for your order confirmation";
     }
 
     setErrors(newErrors);
@@ -174,6 +171,11 @@ export default function DeliveryForm({ onSubmit, loading = false }: DeliveryForm
   return (
     <div className="min-h-screen bg-slate-50 px-6 py-20 text-slate-900">
       <div className="mx-auto grid w-full max-w-7xl gap-8 xl:grid-cols-[2fr_1fr]">
+        {error && (
+          <div role="alert" className="xl:col-span-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800">
+            {error}
+          </div>
+        )}
         <div className="space-y-8">
           <div className="rounded-[28px] border border-slate-200 bg-white px-8 py-8 shadow-xl shadow-slate-200/40">
             <span className="inline-flex rounded-full bg-purple-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-purple-700">
@@ -199,6 +201,30 @@ export default function DeliveryForm({ onSubmit, loading = false }: DeliveryForm
                 <option value="home">Home (We will deliver the order to your house)</option>
               </select>
             </div>
+
+            <div className="mt-6">
+              <label className="mb-2 block text-sm font-semibold text-slate-700" htmlFor="billing_email">
+                Order confirmation email *
+              </label>
+              <input
+                id="billing_email"
+                type="email"
+                name="billing_email"
+                autoComplete="email"
+                value={formData.billing_email}
+                onChange={handleChange}
+                placeholder="Enter your email"
+                className={`w-full rounded-xl border-2 px-4 py-3 text-slate-900 placeholder-slate-400 transition focus:outline-none ${errors.billing_email ? "border-red-500 bg-red-50" : "border-slate-200 bg-slate-50 focus:border-purple-500"
+                  }`}
+                aria-invalid={Boolean(errors.billing_email)}
+                aria-describedby={errors.billing_email ? "billing_email_error" : undefined}
+              />
+              {errors.billing_email && (
+                <p id="billing_email_error" className="mt-1 text-sm text-red-600">
+                  {errors.billing_email}
+                </p>
+              )}
+            </div>
           </div>
 
           {pickupOption === "home" && (
@@ -223,25 +249,6 @@ export default function DeliveryForm({ onSubmit, loading = false }: DeliveryForm
                   />
                   {errors.billing_customer_name && (
                     <p className="mt-1 text-sm text-red-600">{errors.billing_customer_name}</p>
-                  )}
-                </div>
-
-                {/* Email */}
-                <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-2">
-                    Email *
-                  </label>
-                  <input
-                    type="email"
-                    name="billing_email"
-                    value={formData.billing_email}
-                    onChange={handleChange}
-                    placeholder="Enter your email"
-                    className={`w-full rounded-xl border-2 px-4 py-3 text-slate-900 placeholder-slate-400 transition focus:outline-none ${errors.billing_email ? "border-red-500 bg-red-50" : "border-slate-200 bg-slate-50 focus:border-purple-500"
-                      }`}
-                  />
-                  {errors.billing_email && (
-                    <p className="mt-1 text-sm text-red-600">{errors.billing_email}</p>
                   )}
                 </div>
 
@@ -381,6 +388,14 @@ export default function DeliveryForm({ onSubmit, loading = false }: DeliveryForm
                     <div className="mt-4 rounded-2xl bg-white p-4 text-sm text-slate-900 shadow-sm">
                       <p className="text-sm text-slate-500">Distance</p>
                       <p className="mt-1 text-lg font-semibold">{distanceKm.toFixed(2)} km</p>
+                      <a
+                        href="https://www.openstreetmap.org/copyright"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-2 inline-block text-xs text-slate-500 underline"
+                      >
+                        © OpenStreetMap contributors
+                      </a>
                       <p className="mt-2 text-sm text-slate-600">
                         {deliveryCharge && deliveryCharge > 0 ? `Delivery charge is ₹${deliveryCharge}.` : "Delivery is free."}
                       </p>

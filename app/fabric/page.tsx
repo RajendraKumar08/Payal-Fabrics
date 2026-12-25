@@ -3,6 +3,13 @@ import Link from 'next/link'
 import { Playfair_Display } from 'next/font/google'
 import Footer from '@/app/components/footer'
 import { prisma } from '@/prisma-db'
+import PaginationLinks from '@/app/components/PaginationLinks'
+
+const PAGE_SIZE = 20;
+
+type FabricsPageProps = {
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+};
 
 const playfair = Playfair_Display({
     subsets: ['latin'],
@@ -10,10 +17,21 @@ const playfair = Playfair_Display({
     style: ['normal', 'italic'],
 });
 
-export default async function Fabrics() {
+export default async function Fabrics({ searchParams }: FabricsPageProps) {
+    const { page: pageParam } = await searchParams;
+    const parsedPage = typeof pageParam === 'string' && /^\d+$/.test(pageParam)
+        ? Number(pageParam)
+        : 1;
+    const requestedPage = Number.isSafeInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+    const where = { category: { equals: 'Fabric', mode: 'insensitive' as const } };
+    const totalFabrics = await prisma.product.count({ where });
+    const totalPages = Math.ceil(totalFabrics / PAGE_SIZE);
+    const currentPage = Math.min(requestedPage, Math.max(totalPages, 1));
     const fabrics = await prisma.product.findMany({
-        where: { category: { equals: 'Fabric', mode: 'insensitive' } },
+        where,
         orderBy: { createdAt: 'desc' },
+        skip: (currentPage - 1) * PAGE_SIZE,
+        take: PAGE_SIZE,
     });
 
     return (
@@ -59,11 +77,14 @@ export default async function Fabrics() {
                         </p>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-
-                        {fabrics.map((fabric: any, index: number) => (
+                    <>
+                        <p className="mb-6 text-center text-sm text-slate-500">
+                            Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, totalFabrics)} of {totalFabrics} fabrics
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                        {fabrics.map((fabric: any) => (
                             <Link
-                                key={index}
+                                key={fabric.id}
                                 href={`/product/${fabric.id}`}
                                 className="group relative overflow-hidden rounded-2xl shadow-md hover:shadow-xl border border-pink-100/50 hover:border-pink-200/50 bg-white transition-all duration-500 ease-in-out cursor-pointer flex flex-col"
                             >
@@ -124,8 +145,9 @@ export default async function Fabrics() {
                                 </div>
                             </Link>
                         ))}
-
-                    </div>
+                        </div>
+                        <PaginationLinks currentPage={currentPage} totalPages={totalPages} hrefBase="/fabric" />
+                    </>
                 )}
             </section>
 

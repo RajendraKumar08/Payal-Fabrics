@@ -2,54 +2,12 @@ import Razorpay from "razorpay";
 import { NextResponse, NextRequest } from "next/server";
 import { prisma } from "@/prisma-db";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import { getPincodeDistance, WAREHOUSE_PINCODE } from "@/app/utils/pincodeDistance";
 
 export async function POST(req: NextRequest) {
+    try {
     const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
     const keySecret = process.env.RAZORPAY_SECRET_ID;
-
-    // ======distance calculation helper======
-    const getCoordinates = async (pincode: string) => {
-        if (!process.env.OPENCAGE_API_KEY) {
-            throw new Error("OpenCage API key is not configured.");
-        }
-
-        const response = await fetch(
-            `https://api.opencagedata.com/geocode/v1/json?q=${encodeURIComponent(`${pincode}, India`)}&key=${process.env.OPENCAGE_API_KEY}&limit=1`
-        );
-
-        if (!response.ok) {
-            throw new Error("Failed to fetch coordinates.");
-        }
-
-        const data = await response.json();
-        if (!data.results || data.results.length === 0) {
-            throw new Error("No coordinates found for the provided pincode.");
-        }
-
-        return {
-            lat: data.results[0].geometry.lat,
-            lng: data.results[0].geometry.lng,
-        };
-    };
-
-    const findddistance = async (pincode1: string, pincode2: string): Promise<number> => {
-        const from = await getCoordinates(pincode1);
-        const to = await getCoordinates(pincode2);
-
-        const toRadians = (deg: number) => (deg * Math.PI) / 180;
-        const R = 6371;
-        const dLat = toRadians(to.lat - from.lat);
-        const dLon = toRadians(to.lng - from.lng);
-
-        const a =
-            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(toRadians(from.lat)) *
-            Math.cos(toRadians(to.lat)) *
-            Math.sin(dLon / 2) * Math.sin(dLon / 2);
-
-        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        return R * c;
-    };
 
     if (!keyId || !keySecret) {
         return NextResponse.json(
@@ -76,9 +34,8 @@ export async function POST(req: NextRequest) {
 
     console.log("Before the creation of order the data to make order in db", req);
 
-    let { pickupOption, billingPincode, amount } = await req.json();
-    const distanceinkm = await findddistance(billingPincode, "396360");
-    console.log("Distance in km between billing pincode and warehouse pincode:", distanceinkm);
+    const { pickupOption, billingPincode, amount: requestedAmount } = await req.json();
+    let amount = Number(requestedAmount);
 
 
     const razorpay = new Razorpay({
@@ -88,13 +45,37 @@ export async function POST(req: NextRequest) {
 
 
     let couriersoption: string;
-    if (pickupOption === "home" && distanceinkm > 20) {
-        amount += 100 * 100;
-        couriersoption = "HOME";
+    if (pickupOption === "home") {
+        if (typeof billingPincode !== "string" || !/^\d{6}$/.test(billingPincode)) {
+            return NextResponse.json(
+                { message: "A valid 6-digit pincode is required for home delivery." },
+                { status: 400 }
+            );
+        }
+
+        let distanceinkm: number;
+        try {
+            ({ distanceInKm: distanceinkm } = await getPincodeDistance(billingPincode, WAREHOUSE_PINCODE));
+        } catch (error) {
+            console.error(
+                "Delivery distance lookup failed:",
+                error instanceof Error ? error.message : "Unknown error"
+            );
+            return NextResponse.json(
+                { message: "Could not verify delivery distance. Check the pincode or choose warehouse pickup." },
+                { status: 502 }
+            );
+        }
+        console.log("Distance in km between billing pincode and warehouse pincode:", distanceinkm);
+
+        if (distanceinkm > 20) {
+            amount += 100 * 100;
+            couriersoption = "HOME";
+        } else {
+            couriersoption = "PAYALFABRICS";
+        }
     } else if (pickupOption === "warehouse") {
         couriersoption = "WAREHOUSE";
-    } else if (pickupOption === "home" && distanceinkm <= 20) {
-        couriersoption = "PAYALFABRICS";
     } else {
         return NextResponse.json(
             { message: "Invalid pickup option" },
@@ -124,4 +105,14 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ order, couriersoption });
+    } catch (error) {
+        console.error(
+                "Checkout order creation failed:",
+                error instanceof Error ? error.name : "Unknown error"
+        );
+        return NextResponse.json(
+                { message: "Unable to create checkout order. Please try again." },
+                { status: 500 }
+        );
+    }
 }

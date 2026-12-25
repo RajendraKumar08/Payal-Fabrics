@@ -2,6 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import PaginationControls from '@/app/components/PaginationControls';
+
+const PAGE_SIZE = 20;
 
 const OrdersInAdmin = () => {
     const [orders, set_orders] = useState<any[]>([]);
@@ -11,6 +14,7 @@ const OrdersInAdmin = () => {
     const [shiprocketResponse, setShiprocketResponse] = useState<any>(null);
     const [orderstatusloading, setOrderStatusLoading] = useState(false);
     const [filterTab, setFilterTab] = useState<'PENDING' | 'SHIPPED'>('PENDING');
+    const [currentPage, setCurrentPage] = useState(1);
 
     useEffect(() => {
         const fetch_orders = async () => {
@@ -71,6 +75,12 @@ const OrdersInAdmin = () => {
         const isShipped = isOrderShipped(order);
         return filterTab === 'SHIPPED' ? isShipped : !isShipped;
     });
+    const totalPages = Math.ceil(displayedOrders.length / PAGE_SIZE);
+    const pageToShow = Math.min(currentPage, Math.max(totalPages, 1));
+    const paginatedOrders = displayedOrders.slice(
+        (pageToShow - 1) * PAGE_SIZE,
+        pageToShow * PAGE_SIZE
+    );
 
     const handleshipbtn = async () => {
         if (!expandedOrderId) {
@@ -175,13 +185,13 @@ const OrdersInAdmin = () => {
                 {/* Tabs */}
                 <div className="flex border-b border-slate-200 mb-6">
                     <button
-                        onClick={() => setFilterTab('PENDING')}
+                        onClick={() => { setFilterTab('PENDING'); setCurrentPage(1); }}
                         className={`py-3 px-6 text-sm font-semibold border-b-2 transition-colors ${filterTab === 'PENDING' ? 'border-purple-600 text-purple-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
                     >
                         Pending Orders
                     </button>
                     <button
-                        onClick={() => setFilterTab('SHIPPED')}
+                        onClick={() => { setFilterTab('SHIPPED'); setCurrentPage(1); }}
                         className={`py-3 px-6 text-sm font-semibold border-b-2 transition-colors ${filterTab === 'SHIPPED' ? 'border-purple-600 text-purple-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
                     >
                         Shipped Orders
@@ -197,9 +207,9 @@ const OrdersInAdmin = () => {
                 ) : (
                     <div className="space-y-4">
                         <div className="text-sm text-slate-600 mb-4">
-                            Showing {displayedOrders.length} order{displayedOrders.length !== 1 ? 's' : ''}
+                            Showing {(pageToShow - 1) * PAGE_SIZE + 1}–{Math.min(pageToShow * PAGE_SIZE, displayedOrders.length)} of {displayedOrders.length} order{displayedOrders.length !== 1 ? 's' : ''}
                         </div>
-                        {displayedOrders.map((order: any) => (
+                        {paginatedOrders.map((order: any) => (
                             <div
                                 key={order.id}
                                 className="rounded-lg border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow"
@@ -324,6 +334,11 @@ const OrdersInAdmin = () => {
                                 )}
                             </div>
                         ))}
+                        <PaginationControls
+                            currentPage={pageToShow}
+                            totalPages={totalPages}
+                            onPageChange={setCurrentPage}
+                        />
                     </div>
                 )}
             </div>

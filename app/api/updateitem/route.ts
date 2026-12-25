@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/prisma-db";
+import { getAdminAuthorizationError } from "@/app/utils/requireAdmin";
 
 export async function PATCH(req: NextRequest) {
+    const authorizationError = await getAdminAuthorizationError();
+    if (authorizationError) return authorizationError;
 
     try {
 

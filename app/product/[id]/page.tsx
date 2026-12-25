@@ -334,9 +334,9 @@ export default function ProductDetail() {
                                 </a>
 
                                 {showpopup && (
-                                    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+                                    <div className="fixed inset-0 bg-black/60 flex items-start sm:items-center justify-center z-50 overflow-y-auto p-3 sm:p-4">
                                         {/* Modal Box */}
-                                        <div className="bg-white rounded-3xl shadow-2xl w-full max-w-4xl h-[75vh] relative p-6 md:p-8 flex flex-col border border-pink-100">
+                                        <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-4xl max-h-[calc(100dvh-1.5rem)] sm:max-h-[75vh] relative p-4 sm:p-6 md:p-8 flex flex-col min-h-0 border border-pink-100">
                                             {/* Close Button */}
                                             <button
                                                 onClick={() => setShowpopup(false)}
@@ -354,8 +354,8 @@ export default function ProductDetail() {
                                             </p>
 
                                             {/* Scrollable Table Content */}
-                                            <div className="overflow-y-auto flex-1 border border-pink-100 rounded-2xl">
-                                                <table className="w-full text-center border-collapse">
+                                            <div className="overflow-auto overscroll-contain flex-1 min-h-0 border border-pink-100 rounded-2xl">
+                                                <table className="w-full min-w-120 text-center border-collapse">
                                                     <thead>
                                                         <tr className="bg-[#f4eae1]/60 text-[#3c1e2e] font-bold text-[10px] md:text-xs uppercase tracking-wider border-b border-pink-100">
                                                             <th className="p-3 border-r border-pink-100 text-left pl-6">Garment Pattern</th>

@@ -1,27 +1,15 @@
 import { NextResponse } from "next/server";
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { prisma } from "@/prisma-db";
-import { error } from "console";
+import { getAdminAuthorizationError } from "@/app/utils/requireAdmin";
 
 
 
 
 
 export async function GET(){
-    const {getUser} = getKindeServerSession();
-    const user = await getUser();
-    if(!user || !user.id){
-        return NextResponse.json({message: "Unauthorized"}, {status: 401});
-    }
-    const dbuser = await prisma.user.findUnique({
-        where: {
-            kindeId: user.id,
-        }
-    });
-    
-    if(!dbuser || dbuser.role !== "ADMIN"){
-        return NextResponse.json({message: "Unauthorized"}, {status: 401});
-    }
+    const authorizationError = await getAdminAuthorizationError();
+    if (authorizationError) return authorizationError;
+
     try{
         const response = await prisma.order.findMany({
             orderBy: {

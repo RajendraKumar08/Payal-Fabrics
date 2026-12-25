@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/prisma-db";
 import { uploadImageToCloudinary } from "@/cloudinary";
+import { getAdminAuthorizationError } from "@/app/utils/requireAdmin";
 
 export async function POST(req: NextRequest) {
+    const authorizationError = await getAdminAuthorizationError();
+    if (authorizationError) return authorizationError;
 
     try {
 

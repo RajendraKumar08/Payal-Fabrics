@@ -3,6 +3,9 @@
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { Playfair_Display, Poppins } from "next/font/google";
+import PaginationControls from "@/app/components/PaginationControls";
+
+const PAGE_SIZE = 20;
 
 const playfair = Playfair_Display({
     subsets: ['latin'],
@@ -37,12 +40,34 @@ export default function Search() {
     const [error, setError] = useState<string | null>(null);
 
     // Filter states
-    const [searchQuery, setSearchQuery] = useState("");
-    const [selectedCategory, setSelectedCategory] = useState<string>("");
-    const [selectedColor, setSelectedColor] = useState<string>("");
-    const [selectedFabricType, setSelectedFabricType] = useState<string>("");
-    const [selectedMaterial, setSelectedMaterial] = useState<string>("");
+    const [searchQuery, setSearchQueryState] = useState("");
+    const [selectedCategory, setSelectedCategoryState] = useState<string>("");
+    const [selectedColor, setSelectedColorState] = useState<string>("");
+    const [selectedFabricType, setSelectedFabricTypeState] = useState<string>("");
+    const [selectedMaterial, setSelectedMaterialState] = useState<string>("");
     const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1);
+
+    const setSearchQuery = (value: string) => {
+        setSearchQueryState(value);
+        setCurrentPage(1);
+    };
+    const setSelectedCategory = (value: string) => {
+        setSelectedCategoryState(value);
+        setCurrentPage(1);
+    };
+    const setSelectedColor = (value: string) => {
+        setSelectedColorState(value);
+        setCurrentPage(1);
+    };
+    const setSelectedFabricType = (value: string) => {
+        setSelectedFabricTypeState(value);
+        setCurrentPage(1);
+    };
+    const setSelectedMaterial = (value: string) => {
+        setSelectedMaterialState(value);
+        setCurrentPage(1);
+    };
 
     // Calculate active filter count
     const activeFilterCount = useMemo(() => {
@@ -135,6 +160,13 @@ export default function Search() {
             return matchesSearch && matchesCategory && matchesColor && matchesFabricType && matchesMaterial;
         });
     }, [products, searchQuery, selectedCategory, selectedColor, selectedFabricType, selectedMaterial]);
+
+    const totalPages = Math.ceil(filteredProducts.length / PAGE_SIZE);
+    const pageToShow = Math.min(currentPage, Math.max(totalPages, 1));
+    const paginatedProducts = filteredProducts.slice(
+        (pageToShow - 1) * PAGE_SIZE,
+        pageToShow * PAGE_SIZE
+    );
 
     const handleResetFilters = () => {
         setSearchQuery("");
@@ -307,7 +339,7 @@ export default function Search() {
                         {/* Filters Toolbar & Result Status */}
                         <div className="flex items-center justify-between gap-4 mb-6 border-b border-pink-100/30 pb-4">
                             <div className="text-xs font-semibold text-slate-500">
-                                Showing <span className="font-bold text-[#3c1e2e]">{filteredProducts.length}</span> {filteredProducts.length === 1 ? 'product' : 'products'}
+                                Showing <span className="font-bold text-[#3c1e2e]">{filteredProducts.length === 0 ? 0 : (pageToShow - 1) * PAGE_SIZE + 1}–{Math.min(pageToShow * PAGE_SIZE, filteredProducts.length)}</span> of <span className="font-bold text-[#3c1e2e]">{filteredProducts.length}</span> {filteredProducts.length === 1 ? 'product' : 'products'}
                             </div>
                             
                             {/* Mobile Filters Toggle Button */}
@@ -388,7 +420,7 @@ export default function Search() {
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                                {filteredProducts.map((p) => (
+                                {paginatedProducts.map((p) => (
                                     <Link
                                         key={p.id}
                                         href={`/product/${p.id}`}
@@ -466,6 +498,13 @@ export default function Search() {
                                     </Link>
                                 ))}
                             </div>
+                        )}
+                        {filteredProducts.length > 0 && (
+                            <PaginationControls
+                                currentPage={pageToShow}
+                                totalPages={totalPages}
+                                onPageChange={setCurrentPage}
+                            />
                         )}
                     </div>
 

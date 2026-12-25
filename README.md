@@ -144,10 +144,12 @@ Required variables include:
 - `NEXT_PUBLIC_RAZORPAY_KEY_ID` – Razorpay public key.
 - `RAZORPAY_SECRET_ID` – Razorpay secret key.
 - `GMAIL_APP_PASSWORD` – App password for Gmail email sending.
+- `GMAIL_USER` – Optional Gmail sender account matching `GMAIL_APP_PASSWORD`; defaults to the existing sender account if omitted.
 - `SHIPROCKET_API_URL` – Shiprocket API base URL.
 - `SHIPROCKET_API_EMAIL` – Shiprocket API username.
 - `SHIPROCKET_API_PASSWORD` – Shiprocket API password.
-- `OPENCAGE_API_KEY` – OpenCage API key for pincode geocoding.
+- `GEOCODING_PROVIDER` – Optional geocoder selection. Defaults to the Nominatim postcode service; set to `opencage` to use OpenCage.
+- `OPENCAGE_API_KEY` – Required only when `GEOCODING_PROVIDER=opencage`. Nominatim is cached and paced, but its public service is intended for moderate usage and may be replaced by a hosted provider for higher traffic.
 - `WHATSAPP_PHONE` – WhatsApp contact number for support links.
 - `PUBLIC_BASE_URL` – Public application URL used by server-side requests.
 

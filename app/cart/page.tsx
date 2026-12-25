@@ -4,7 +4,6 @@ import { useCart } from "@/app/components/CartContext";
 import DeliveryForm from "@/app/components/DeliveryForm";
 import Script from "next/script";
 import { useState } from "react";
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 
 
 import {
@@ -40,9 +39,6 @@ export default function CartPage() {
   const [deliveryData, setDeliveryData] = useState<DeliveryFormData | null>(null);
   const [pickupOptionincart, setPickupOptionincart] = useState("home");
   const [token, setToken] = useState<string | null>(null);
-  const { getUser } = getKindeServerSession();
-  const user = getUser();
-  console.log("user in cart page", user);
 
   const handleDeliverySubmit = (
     data: DeliveryFormData,
@@ -81,7 +77,8 @@ export default function CartPage() {
       });
 
       if (!res.ok) {
-        throw new Error("Failed to create order. Please try again.");
+        const errorData = await res.json().catch(() => null);
+        throw new Error(errorData?.message || "Failed to create order. Please try again.");
       }
 
       console.log("response from razorpay order creation", res);
@@ -177,6 +174,8 @@ export default function CartPage() {
               }
 
               // send the message to user from 8233880779 on whatsapp about the order details and the payment confirmation
+              let emailSent = false;
+              let emailFailureMessage = "";
               try {
                 const emails = await fetch('/api/sendemail', {
                   method: 'POST',
@@ -209,18 +208,23 @@ export default function CartPage() {
   </div>`
                   })
                 });
-                if (emails.ok) {
-                  const emailData = await emails.json();
-                  console.log("Email sent successfully response in cart page :", emailData);
+                const emailData = await emails.json().catch(() => null);
+                if (!emails.ok) {
+                  const errorCode = typeof emailData?.code === "string" ? ` (${emailData.code})` : "";
+                  throw new Error(`${emailData?.message || "Email delivery failed."}${errorCode}`);
                 }
+                emailSent = true;
               } catch (err) {
                 console.error("Email integration error:", err);
+                emailFailureMessage = err instanceof Error ? err.message : "Email delivery failed.";
               }
 
 
 
 
-              alert("Payment successful! Your order has been confirmed. A confirmation email with your order details has been sent to your registered email address. If you do not see it in your inbox, please check your Spam or Promotions folder. Click OK to continue.");
+              alert(emailSent
+                ? "Payment successful! Your order is confirmed and the confirmation email has been sent. Check your Spam or Promotions folder if you do not see it."
+                : `Payment successful! Your order is confirmed, but the confirmation email could not be sent. ${emailFailureMessage}`);
               clearCart();
               setShowDeliveryForm(false);
               setLoading(false);
@@ -281,7 +285,7 @@ export default function CartPage() {
           src="https://checkout.razorpay.com/v1/checkout.js"
           strategy="lazyOnload"
         />
-        <DeliveryForm onSubmit={handleDeliverySubmit} loading={loading} />
+        <DeliveryForm onSubmit={handleDeliverySubmit} loading={loading} error={error} />
       </>
     );
   }

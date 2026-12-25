@@ -1,11 +1,12 @@
 // import axios from "axios";
 import { NextResponse } from "next/server";
 import {cookies} from "next/headers";
+import { getAdminAuthorizationError } from "@/app/utils/requireAdmin";
 
 export async function POST() {
-    console.log("url", process.env.SHIPROCKET_API_URL);
-    console.log("email", process.env.SHIPROCKET_API_EMAIL);
-    console.log("password", process.env.SHIPROCKET_API_PASSWORD);
+    const authorizationError = await getAdminAuthorizationError();
+    if (authorizationError) return authorizationError;
+
     const cookieStore = await cookies();
     const token = cookieStore.get("shiprocket_token")?.value;
     if(token){
@@ -57,11 +58,11 @@ export async function POST() {
         return NextResponse.json({
             token: data.token,
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
         return NextResponse.json(
             {
                 message: "Authentication failed",
-                error: error.response?.data || error.message,
+                error: error instanceof Error ? error.message : String(error),
             },
             { status: 500 }
         );

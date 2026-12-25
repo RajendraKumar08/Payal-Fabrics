@@ -1,9 +1,11 @@
 import { NextResponse, NextRequest } from "next/server";
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { prisma } from "@/prisma-db";
+import { getAdminAuthorizationError } from "@/app/utils/requireAdmin";
 
 export async function GET(request: NextRequest){
-    const { getUser } = getKindeServerSession();
+    const authorizationError = await getAdminAuthorizationError();
+    if (authorizationError) return authorizationError;
+
     const orderId = request.nextUrl.pathname.split("/").pop();
     const response = await prisma.orderItem.findMany({
         where: {

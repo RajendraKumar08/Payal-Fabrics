@@ -1,13 +1,17 @@
 import Link from "next/link";
 import { ReactNode } from "react";
+import { redirect } from "next/navigation";
+import { getAdminAccessStatus } from "@/app/utils/requireAdmin";
 
 interface AdminLayoutProps {
     children: ReactNode;
 }
 
-const AdminLayout = ({
+const AdminLayout = async ({
     children,
 }: AdminLayoutProps) => {
+    const accessStatus = await getAdminAccessStatus();
+    if (accessStatus !== "authorized") redirect("/");
 
     return (
         <>

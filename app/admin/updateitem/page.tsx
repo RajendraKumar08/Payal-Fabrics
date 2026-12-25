@@ -1,6 +1,9 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import PaginationControls from "@/app/components/PaginationControls";
+
+const PAGE_SIZE = 20;
 
 interface Product {
     id: string;
@@ -24,6 +27,7 @@ const UpdateItemPage = () => {
     const [loadingList, setLoadingList] = useState(true);
     const [listError, setListError] = useState("");
     const [search, setSearch] = useState("");
+    const [currentPage, setCurrentPage] = useState(1);
 
     const [selected, setSelected] = useState<Product | null>(null);
     const [saving, setSaving] = useState(false);
@@ -89,6 +93,12 @@ const UpdateItemPage = () => {
     const filtered = products.filter((p) =>
         p.name.toLowerCase().includes(search.toLowerCase()) ||
         p.category.toLowerCase().includes(search.toLowerCase())
+    );
+    const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+    const pageToShow = Math.min(currentPage, Math.max(totalPages, 1));
+    const paginatedProducts = filtered.slice(
+        (pageToShow - 1) * PAGE_SIZE,
+        pageToShow * PAGE_SIZE
     );
 
     const inputClass =
@@ -328,7 +338,7 @@ const UpdateItemPage = () => {
                                     type="text"
                                     placeholder="Search by name or category…"
                                     value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
+                                    onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
                                     className="w-full pl-11 pr-4 py-3.5 bg-white border-2 border-pink-100 rounded-2xl outline-none focus:border-pink-400 focus:ring-4 focus:ring-pink-100 text-sm font-medium text-gray-700 placeholder-gray-400 shadow-md shadow-pink-50 transition-all duration-200"
                                 />
                             </div>
@@ -372,8 +382,12 @@ const UpdateItemPage = () => {
 
                         {/* Product grid */}
                         {!loadingList && !listError && filtered.length > 0 && (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                                {filtered.map((p) => (
+                            <>
+                                <p className="mb-4 text-center text-sm text-slate-500">
+                                    Showing {(pageToShow - 1) * PAGE_SIZE + 1}–{Math.min(pageToShow * PAGE_SIZE, filtered.length)} of {filtered.length} products
+                                </p>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                                {paginatedProducts.map((p) => (
                                     <button
                                         key={p.id}
                                         id={`select-product-${p.id}`}
@@ -432,7 +446,13 @@ const UpdateItemPage = () => {
                                         </div>
                                     </button>
                                 ))}
-                            </div>
+                                </div>
+                                <PaginationControls
+                                    currentPage={pageToShow}
+                                    totalPages={totalPages}
+                                    onPageChange={setCurrentPage}
+                                />
+                            </>
                         )}
                     </>
                 )}

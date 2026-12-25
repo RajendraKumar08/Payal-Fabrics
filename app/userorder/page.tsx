@@ -4,9 +4,15 @@ import { getKindeServerSession } from '@kinde-oss/kinde-auth-nextjs/server';
 import { prisma } from '@/prisma-db';
 // import { useState } from 'react';
 import OrdersClient from '../OrdersClient/page';
+import PaginationLinks from '@/app/components/PaginationLinks';
 
+const PAGE_SIZE = 20;
 
-export default async function UserOrderPage() {
+type UserOrderPageProps = {
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+};
+
+export default async function UserOrderPage({ searchParams }: UserOrderPageProps) {
     const { getUser } = getKindeServerSession();
     // const [clickedorder, setclickedorder] = useState();
     const user = await getUser();
@@ -15,9 +21,20 @@ export default async function UserOrderPage() {
     const dbUser = await prisma.user.findUnique({ where: { kindeId: user.id } });
     if (!dbUser) redirect('/login');
 
+    const where = { userId: dbUser.id };
+    const { page: pageParam } = await searchParams;
+    const parsedPage = typeof pageParam === 'string' && /^\d+$/.test(pageParam)
+        ? Number(pageParam)
+        : 1;
+    const requestedPage = Number.isSafeInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+    const totalOrders = await prisma.order.count({ where });
+    const totalPages = Math.ceil(totalOrders / PAGE_SIZE);
+    const currentPage = Math.min(requestedPage, Math.max(totalPages, 1));
     const orders = await prisma.order.findMany({
-        where: { userId: dbUser.id },
+        where,
         orderBy: { createdAt: 'desc' },
+        skip: (currentPage - 1) * PAGE_SIZE,
+        take: PAGE_SIZE,
         include: {
             orderItems: { include: { product: true } },
         },
@@ -52,6 +69,9 @@ export default async function UserOrderPage() {
                     </div>
                 ) : (
                     <div className="space-y-6">
+                        <p className="text-sm text-slate-500">
+                            Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, totalOrders)} of {totalOrders} orders
+                        </p>
                         {orders.map((order: any) => (
                             <article key={order.id} className="rounded-lg bg-white shadow-sm border border-slate-100 p-6">
                                 <div className="flex items-start justify-between gap-4">
@@ -98,6 +118,7 @@ export default async function UserOrderPage() {
                                 </div>
                             </article>
                         ))}
+                        <PaginationLinks currentPage={currentPage} totalPages={totalPages} hrefBase="/userorder" />
                     </div>
                 )}
             </div>
